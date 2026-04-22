@@ -1,102 +1,61 @@
-import bcrypt from 'bcryptjs'
 import cors from 'cors'
+import dotenv from 'dotenv'
 import express from 'express'
-import jwt from 'jsonwebtoken'
+import analyticsRoutes from './routes/analyticsRoutes.js'
+import authRoutes from './routes/authRoutes.js'
+import customersRoutes from './routes/customersRoutes.js'
+import dashboardRoutes from './routes/dashboardRoutes.js'
+import expensesRoutes from './routes/expensesRoutes.js'
+import projectsRoutes from './routes/projectsRoutes.js'
+import quotationsRoutes from './routes/quotationsRoutes.js'
+import reportsRoutes from './routes/reportsRoutes.js'
+import itemRoutes from './routes/itemRoutes.js'
+import searchRoutes from './routes/searchRoutes.js'
+import invoiceRoutes from './routes/invoiceRoutes.js'
+import { authMiddleware } from './middleware/auth.js'
+import { connectDatabase } from './utils/db.js'
+import { seedDatabase } from './utils/seedData.js'
+
+dotenv.config()
 
 const app = express()
 const PORT = process.env.PORT || 4000
-const JWT_SECRET = process.env.JWT_SECRET || 'quotation-project-dev-secret'
 
 app.use(cors())
 app.use(express.json())
-
-const users = [
-  {
-    id: 'u1',
-    email: 'admin@quotationhub.com',
-    name: 'Cheng Zou',
-    passwordHash: bcrypt.hashSync('Quote@12345', 10),
-  },
-]
-
-function createToken(user) {
-  return jwt.sign(
-    {
-      sub: user.id,
-      email: user.email,
-      name: user.name,
-    },
-    JWT_SECRET,
-    { expiresIn: '8h' },
-  )
-}
-
-function authMiddleware(req, res, next) {
-  const authHeader = req.headers.authorization || ''
-  const token = authHeader.startsWith('Bearer ') ? authHeader.slice(7) : null
-
-  if (!token) {
-    res.status(401).json({ message: 'Missing token' })
-    return
-  }
-
-  try {
-    req.user = jwt.verify(token, JWT_SECRET)
-    next()
-  } catch {
-    res.status(401).json({ message: 'Invalid or expired token' })
-  }
-}
 
 app.get('/api/health', (_req, res) => {
   res.json({ status: 'ok' })
 })
 
-app.post('/api/auth/login', async (req, res) => {
-  const email = String(req.body?.email || '')
-    .trim()
-    .toLowerCase()
-  const password = String(req.body?.password || '')
+app.use('/api/auth', authRoutes)
 
-  if (!email || !password) {
-    res.status(400).json({ message: 'Email and password are required' })
-    return
-  }
+app.use('/api/customers', authMiddleware, customersRoutes)
+app.use('/api/projects', authMiddleware, projectsRoutes)
+app.use('/api/expenses', authMiddleware, expensesRoutes)
+app.use('/api/quotations', authMiddleware, quotationsRoutes)
+app.use('/api/dashboard', authMiddleware, dashboardRoutes)
+app.use('/api/reports', authMiddleware, reportsRoutes)
+app.use('/api/analytics', authMiddleware, analyticsRoutes)
+app.use('/api/items', authMiddleware, itemRoutes)
+app.use('/api/search', authMiddleware, searchRoutes)
+app.use('/api/invoices', authMiddleware, invoiceRoutes)
 
-  const user = users.find((entry) => entry.email === email)
-  if (!user) {
-    res.status(401).json({ message: 'Invalid email or password' })
-    return
-  }
-
-  const passwordMatches = await bcrypt.compare(password, user.passwordHash)
-  if (!passwordMatches) {
-    res.status(401).json({ message: 'Invalid email or password' })
-    return
-  }
-
-  const token = createToken(user)
-  res.json({
-    token,
-    user: {
-      id: user.id,
-      email: user.email,
-      name: user.name,
-    },
-  })
+app.use((error, _req, res, _next) => {
+  console.error(error)
+  res.status(500).json({ message: 'Unexpected server error' })
 })
 
-app.get('/api/auth/verify', authMiddleware, (req, res) => {
-  res.json({
-    valid: true,
-    user: {
-      id: req.user.sub,
-      email: req.user.email,
-      name: req.user.name,
-    },
-  })
-})
+async function startServer() {
+  await connectDatabase()
+  await seedDatabase()
 
-app.listen(PORT, () => {
-  console.log(`Auth API running on http://localhost:${PORT}`)
+  app.listen(PORT, () => {
+    console.log(`API running on http://localhost:${PORT}`)
+  })
+}
+
+startServer().catch((error) => {
+  console.error('Server startup failed', error)
+  process.exit(1)
 })

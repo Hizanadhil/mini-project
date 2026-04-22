@@ -46,6 +46,40 @@ export async function loginRequest(email, password) {
   return parseResponse(response)
 }
 
+export async function registerRequest(fullName, email, password, role) {
+  const response = await fetch('/api/auth/register', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ fullName, email, password, role }),
+  })
+
+  return parseResponse(response)
+}
+
+export async function forgotPasswordRequest(email) {
+  const response = await fetch('/api/auth/forgot-password', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ email }),
+  })
+
+  return parseResponse(response)
+}
+
+export async function updateProfileRequest(fullName, sex, notifications, region, company, currency, taxes) {
+  const token = getStoredToken()
+  const response = await fetch('/api/auth/profile', {
+    method: 'PUT',
+    headers: {
+      'Content-Type': 'application/json',
+      Authorization: `Bearer ${token}`,
+    },
+    body: JSON.stringify({ fullName, sex, notifications, region, company, currency, taxes }),
+  })
+
+  return parseResponse(response)
+}
+
 export async function verifyRequest(token) {
   const response = await fetch('/api/auth/verify', {
     headers: {

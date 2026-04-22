@@ -1,0 +1,17 @@
+export const currencies = [
+  { code: 'USD', name: 'US Dollar ($)' },
+  { code: 'INR', name: 'Indian Rupee (₹)' },
+  { code: 'EUR', name: 'Euro (€)' },
+  { code: 'GBP', name: 'Pound Sterling (£)' },
+  { code: 'JPY', name: 'Japanese Yen (¥)' },
+  { code: 'CAD', name: 'Canadian Dollar (C$)' },
+  { code: 'AUD', name: 'Australian Dollar (A$)' },
+  { code: 'AED', name: 'UAE Dirham (د.إ)' },
+  { code: 'SAR', name: 'Saudi Riyal (ر.س)' },
+  { code: 'SGD', name: 'Singapore Dollar (S$)' },
+  { code: 'MYR', name: 'Malaysian Ringgit (RM)' },
+  { code: 'NZD', name: 'New Zealand Dollar (NZ$)' },
+  { code: 'PKR', name: 'Pakistani Rupee (₨)' },
+  { code: 'BDT', name: 'Bangladeshi Taka (৳)' },
+  { code: 'ZAR', name: 'South African Rand (R)' },
+];

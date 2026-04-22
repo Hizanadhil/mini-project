@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { useNavigate } from 'react-router-dom'
+import { Link, useNavigate } from 'react-router-dom'
 
 function LoginPage({ onLogin }) {
   const navigate = useNavigate()
@@ -39,16 +39,16 @@ function LoginPage({ onLogin }) {
   }
 
   return (
-    <main className="login-screen">
-      <div className="login-card">
-        <p className="brand-pill">Quotation Hub</p>
+    <main className="auth-screen">
+      <div className="auth-card">
+        <p className="auth-label">Quotation Hub</p>
         <h1>Welcome back</h1>
-        <p className="login-copy">Sign in to access your quote dashboard.</p>
-        <p className="login-demo">
+        <p className="auth-copy">Sign in to access your quotation and expense dashboard.</p>
+        <p className="auth-demo">
           Demo credentials: <strong>admin@quotationhub.com</strong> / <strong>Quote@12345</strong>
         </p>
 
-        <form className="login-form" onSubmit={handleSubmit} noValidate>
+        <form className="auth-form" onSubmit={handleSubmit} noValidate>
           <label htmlFor="email">Email</label>
           <input
             id="email"
@@ -77,6 +77,11 @@ function LoginPage({ onLogin }) {
             {isSubmitting ? 'Signing in...' : 'Sign in'}
           </button>
         </form>
+
+        <p className="auth-links">
+          <Link to="/forgot-password">Forgot password?</Link>
+          <Link to="/register">Register</Link>
+        </p>
       </div>
     </main>
   )
